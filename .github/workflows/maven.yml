@@ -28,6 +28,14 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
         cache: maven
+    # GitHub's ubuntu-latest moved to Ubuntu 26.04 (Oct-Nov 2026), which ships Docker
+    # Engine 29. Docker 29 rejects Docker API versions below 1.44; Testcontainers, with no
+    # API version configured, falls back to 1.32 and the flink-jdbc-sink integration tests
+    # fail with "Could not find a valid Docker environment". Pin the API version docker-java
+    # negotiates (workaround for testcontainers/testcontainers-java#11212). Harmless on older
+    # Docker. Must exist before the ITs run.
+    - name: Pin Docker API version for Testcontainers (Docker 29 on ubuntu-26.04)
+      run: echo "api.version=1.44" > ~/.docker-java.properties
     - name: Build with Maven
       run: mvn -B verify
 
